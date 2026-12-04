@@ -1,12 +1,12 @@
 // Service worker: keeps the app's own files so it opens and runs study sessions with no connection.
 // The build replaces the version marker, so each build gets its own cache.
 // It only ever deletes caches whose names start with "rara-avis-", because other projects share this origin.
-const VERSION = '6ced1c4ac9';
+const VERSION = '05dbad70aa';
 const SHELL = `rara-avis-shell-${VERSION}`;
 const RUNTIME = 'rara-avis-pictures-v2';
 const MAX_KEPT = 300; // pictures and font files kept; the oldest go first
 // The build writes the list of code chunks here. Their names carry a hash, so they need no version.
-const CHUNKS = ["chunks/chunk-5TX7HGKH.js","chunks/chunk-AYVM5KIR.js","chunks/chunk-B4OTS6TB.js","chunks/chunk-QW6F5W6V.js","chunks/firebase-SZR4CXPW.js","chunks/fsrs-3-LNXTHKIW.js","chunks/fsrs-4-2YH3J2O3.js","chunks/fsrs-4dot5-GLEV7H4B.js","chunks/fsrs-5-HHS7TBDM.js","chunks/fsrs-6-RGFEKB5D.js","chunks/fsrs-7-UHXROZYE.js"];
+const CHUNKS = ["chunks/chunk-5TX7HGKH.js","chunks/chunk-AYVM5KIR.js","chunks/chunk-B4OTS6TB.js","chunks/chunk-QW6F5W6V.js","chunks/firebase-H5BMUVF7.js","chunks/fsrs-3-LNXTHKIW.js","chunks/fsrs-4-2YH3J2O3.js","chunks/fsrs-4dot5-GLEV7H4B.js","chunks/fsrs-5-HHS7TBDM.js","chunks/fsrs-6-RGFEKB5D.js","chunks/fsrs-7-UHXROZYE.js"];
 const FILES = [
   './', 'index.html', `app.css?v=${VERSION}`, `app.js?v=${VERSION}`, `interaction-kit.js?v=${VERSION}`,
   'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', ...CHUNKS,
