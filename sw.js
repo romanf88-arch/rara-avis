@@ -1,7 +1,7 @@
 // Service worker: keeps the app's own files so it opens and runs study sessions with no connection.
 // The build replaces the version marker, so each build gets its own cache.
 // It only ever deletes caches whose names start with "rara-avis-", because other projects share this origin.
-const VERSION = '1c29e57853';
+const VERSION = '6ced1c4ac9';
 const SHELL = `rara-avis-shell-${VERSION}`;
 const RUNTIME = 'rara-avis-pictures-v2';
 const MAX_KEPT = 300; // pictures and font files kept; the oldest go first
