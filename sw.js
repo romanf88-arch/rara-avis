@@ -1,0 +1,68 @@
+// Service worker: keeps the app's own files so it opens and runs study sessions with no connection.
+// The build replaces the version marker, so each build gets its own cache.
+// It only ever deletes caches whose names start with "rara-avis-", because other projects share this origin.
+const VERSION = '16c87fd119';
+const SHELL = `rara-avis-shell-${VERSION}`;
+const RUNTIME = 'rara-avis-pictures-v2';
+const MAX_KEPT = 300; // pictures and font files kept; the oldest go first
+const FILES = [
+  './', 'index.html', `app.css?v=${VERSION}`, `app.js?v=${VERSION}`, `interaction-kit.js?v=${VERSION}`,
+  'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png',
+];
+
+self.addEventListener('install', (event) => {
+  // 'reload' skips the browser's own HTTP cache, so a new version never stores an old page.
+  const fresh = FILES.map((file) => new Request(file, { cache: 'reload' }));
+  event.waitUntil(caches.open(SHELL).then((cache) => cache.addAll(fresh)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys
+        .filter((key) => (key.startsWith('rara-avis-shell-') && key !== SHELL) || (key.startsWith('rara-avis-pictures-') && key !== RUNTIME))
+        .map((key) => caches.delete(key))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+
+  // The app's own files: from the cache first, so it opens offline.
+  if (url.origin === self.location.origin) {
+    if (!url.pathname.startsWith(new URL('./', self.registration.scope).pathname)) return;
+    // Only a page load falls back to the stored page. Any other failed request fails honestly.
+    event.respondWith(
+      caches.match(request, { ignoreSearch: request.mode === 'navigate' }).then((hit) => hit || fetch(request).catch((error) => {
+        if (request.mode === 'navigate') return caches.match('index.html');
+        throw error;
+      })),
+    );
+    return;
+  }
+
+  // Pictures and the typeface: kept after the first view. Dictionary lookups and Wordnik always go to
+  // the network and are never stored here.
+  const isPicture = /(^|\.)wikimedia\.org$/.test(url.hostname) && request.destination === 'image';
+  const isFont = /(^|\.)(gstatic\.com|googleapis\.com)$/.test(url.hostname) && ['font', 'style'].includes(request.destination);
+  if (isPicture || isFont) {
+    event.respondWith(
+      caches.open(RUNTIME).then(async (cache) => {
+        const hit = await cache.match(request);
+        if (hit) return hit;
+        const response = await fetch(request);
+        // Pictures are requested with CORS, so they arrive as ordinary responses. A browser counts an
+        // unreadable ("opaque") response as several megabytes, so only the one font stylesheet may be opaque.
+        if (response.ok || (isFont && response.type === 'opaque')) {
+          await cache.put(request, response.clone());
+          const keys = await cache.keys();
+          if (keys.length > MAX_KEPT) await Promise.all(keys.slice(0, keys.length - MAX_KEPT).map((key) => cache.delete(key)));
+        }
+        return response;
+      }),
+    );
+  }
+});
