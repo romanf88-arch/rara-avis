@@ -363,7 +363,10 @@ label.lab { display: block; margin-bottom: var(--s1); }
 .picture { border-radius: var(--r-tile); overflow: hidden; aspect-ratio: 4 / 3; background: var(--line); }
 .picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .caption { display: flex; justify-content: space-between; gap: var(--s4); margin-top: var(--s2); }
-.caption a, .caption button { white-space: nowrap; }
+/* A photo credit can be longer than the screen is wide ("Tom Reynolds from Melbourne, Australia, CC BY 2.0,
+   Wikimedia Commons"), so a credit wraps. A line that cannot wrap makes the whole page wider than a phone. */
+.caption a, .caption span { min-width: 0; }
+.caption button { white-space: nowrap; }
 .say { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); }
 .speak { width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--r-ctl); border: 1px solid var(--accent); color: var(--accent); flex: none; }
 .quote { background: var(--wash); border-radius: var(--r-tile); padding: var(--s4); }
