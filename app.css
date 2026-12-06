@@ -461,12 +461,17 @@ label.lab { display: block; margin-bottom: var(--s1); }
 .placepic img { max-width: 48px; max-height: 48px; object-fit: contain; }
 .rows .row.short b { color: var(--text-2); }
 .rows .row.short .placepic img { opacity: 0.5; }
-.placefull { position: relative; flex: none; height: min(70vh, 640px); background: var(--wash); border-block: 1px solid var(--line); }
-.placepanel { position: absolute; left: var(--s4); right: var(--s4); bottom: var(--s4); }
+.placefull { position: relative; flex: none; aspect-ratio: var(--place-aspect, 16 / 9); min-height: min(50vh, 320px); max-height: min(70vh, 640px); background: var(--wash); border-block: 1px solid var(--line); }
+.placebar { display: flex; align-items: flex-start; gap: var(--s3); padding: var(--s3) var(--s4) 0; }
+.placepanel { flex: 1; margin: 0; }
 .thinglist li { padding: var(--s2) 0; border-top: 1px solid var(--line); }
 @media (prefers-reduced-motion: reduce) {
   .buildwrap, .buildwrap > div { transition: none; }
 }
-.placezoom { position: absolute; top: var(--s3); right: var(--s3); display: grid; gap: var(--s2); }
+.placezoom { display: flex; gap: var(--s2); margin-left: auto; }
 .placezoom .iconbtn { margin: 0; background: var(--surface); border: 1px solid var(--line); color: var(--accent); }
 .placezoom .minus { display: block; width: 14px; height: 2px; border-radius: 1px; background: currentColor; }
+/* A new home fades in after a move. */
+.place-canvas.placefresh { animation: placefade 600ms var(--ui-ease-out); }
+@keyframes placefade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .place-canvas { animation: none; } }
