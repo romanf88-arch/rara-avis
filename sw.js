@@ -1,9 +1,12 @@
 // Service worker: keeps the app's own files so it opens and runs study sessions with no connection.
 // The build replaces the version marker, so each build gets its own cache.
 // It only ever deletes caches whose names start with "rara-avis-", because other projects share this origin.
-const VERSION = '93cc6e231c';
+const VERSION = 'f98dac70c8';
 const SHELL = `rara-avis-shell-${VERSION}`;
 const RUNTIME = 'rara-avis-pictures-v2';
+// The place game's pictures: kept after the first view, so the place shows offline. Each address carries
+// a hash of its file (?v=), so a redrawn picture is a new address.
+const PLACE = 'rara-avis-place-v1';
 const MAX_KEPT = 300; // pictures and font files kept; the oldest go first
 // The build writes the list of code chunks here. Their names carry a hash, so they need no version.
 const CHUNKS = ["chunks/chunk-5TX7HGKH.js","chunks/chunk-AYVM5KIR.js","chunks/chunk-B4OTS6TB.js","chunks/chunk-QW6F5W6V.js","chunks/firebase-H5BMUVF7.js","chunks/fsrs-3-LNXTHKIW.js","chunks/fsrs-4-2YH3J2O3.js","chunks/fsrs-4dot5-GLEV7H4B.js","chunks/fsrs-5-HHS7TBDM.js","chunks/fsrs-6-RGFEKB5D.js","chunks/fsrs-7-UHXROZYE.js"];
@@ -22,7 +25,8 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys
-        .filter((key) => (key.startsWith('rara-avis-shell-') && key !== SHELL) || (key.startsWith('rara-avis-pictures-') && key !== RUNTIME))
+        .filter((key) => (key.startsWith('rara-avis-shell-') && key !== SHELL) || (key.startsWith('rara-avis-pictures-') && key !== RUNTIME)
+          || (key.startsWith('rara-avis-place-') && key !== PLACE))
         .map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   );
@@ -36,6 +40,18 @@ self.addEventListener('fetch', (event) => {
   // The app's own files: from the cache first, so it opens offline.
   if (url.origin === self.location.origin) {
     if (!url.pathname.startsWith(new URL('./', self.registration.scope).pathname)) return;
+    if (url.pathname.startsWith(new URL('./place/', self.registration.scope).pathname)) {
+      event.respondWith(
+        caches.open(PLACE).then(async (cache) => {
+          const hit = await cache.match(request);
+          if (hit) return hit;
+          const response = await fetch(request);
+          if (response.ok) await cache.put(request, response.clone());
+          return response;
+        }),
+      );
+      return;
+    }
     // Only a page load falls back to the stored page. Any other failed request fails honestly.
     event.respondWith(
       caches.match(request, { ignoreSearch: request.mode === 'navigate' }).then((hit) => hit || fetch(request).catch((error) => {

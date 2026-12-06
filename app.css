@@ -441,3 +441,32 @@ label.lab { display: block; margin-bottom: var(--s1); }
   .linkbtn:hover, .textbtn:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
   .skip:hover { text-decoration-thickness: 2px; }
 }
+
+/* ---------- the place game (Progress, Look closer) ---------- */
+.place > * + * { margin-top: var(--s3); }
+.placehead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); }
+.placeframe { background: var(--wash); border: 1px solid var(--line); border-radius: var(--r-tile); overflow: hidden; }
+.place-canvas canvas { display: block; }
+.place-canvas.card canvas { cursor: zoom-in; }
+.place-canvas.full { width: 100%; height: 100%; }
+.place-canvas.full canvas { touch-action: none; cursor: grab; }
+.place-canvas.full canvas:active { cursor: grabbing; }
+.placebtns { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+.placebtns .btn { width: 100%; }
+.buildwrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 320ms var(--ui-ease-out); }
+.buildwrap.open { grid-template-rows: 1fr; }
+.buildwrap > div { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s 320ms; }
+.buildwrap.open > div { visibility: visible; transition-delay: 0s; }
+.placepic { width: 56px; height: 56px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-tile); }
+.placepic img { max-width: 48px; max-height: 48px; object-fit: contain; }
+.rows .row.short b { color: var(--text-2); }
+.rows .row.short .placepic img { opacity: 0.5; }
+.placefull { position: relative; flex: none; height: min(70vh, 640px); background: var(--wash); border-block: 1px solid var(--line); }
+.placepanel { position: absolute; left: var(--s4); right: var(--s4); bottom: var(--s4); }
+.thinglist li { padding: var(--s2) 0; border-top: 1px solid var(--line); }
+@media (prefers-reduced-motion: reduce) {
+  .buildwrap, .buildwrap > div { transition: none; }
+}
+.placezoom { position: absolute; top: var(--s3); right: var(--s3); display: grid; gap: var(--s2); }
+.placezoom .iconbtn { margin: 0; background: var(--surface); border: 1px solid var(--line); color: var(--accent); }
+.placezoom .minus { display: block; width: 14px; height: 2px; border-radius: 1px; background: currentColor; }
