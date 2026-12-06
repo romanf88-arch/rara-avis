@@ -464,6 +464,10 @@ label.lab { display: block; margin-bottom: var(--s1); }
 .placefull { position: relative; flex: none; aspect-ratio: var(--place-aspect, 16 / 9); min-height: min(50vh, 320px); max-height: min(70vh, 640px); background: var(--wash); border-block: 1px solid var(--line); }
 .placebar { display: flex; align-items: flex-start; gap: var(--s3); padding: var(--s3) var(--s4) 0; }
 .placepanel { flex: 1; margin: 0; }
+.placego { flex: none; margin: 0; }
+/* On the street the bar also holds the inside button: the panel for a tapped thing takes its own row. */
+.placebar:has(.placego) { flex-wrap: wrap; }
+.placebar:has(.placego) .placepanel { order: 3; flex-basis: 100%; }
 .thinglist li { padding: var(--s2) 0; border-top: 1px solid var(--line); }
 @media (prefers-reduced-motion: reduce) {
   .buildwrap, .buildwrap > div { transition: none; }
