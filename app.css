@@ -380,6 +380,7 @@ img.failed { visibility: hidden; }
 .sec { padding-top: var(--s5); border-top: 1px solid var(--line); }
 .sec > * + * { margin-top: var(--s2); }
 .sec li + li { margin-top: var(--s3); }
+.usenote > * + * { margin-top: var(--s2); } /* the note on how to use a word */
 .status { margin-top: var(--s5); padding: var(--s4); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface); display: flex; justify-content: space-between; gap: var(--s4); }
 .linkbtn { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; text-align: left; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
@@ -499,6 +500,73 @@ img.failed { visibility: hidden; }
   .linkbtn:hover, .textbtn:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
   .skip:hover { text-decoration-thickness: 2px; }
 }
+
+/* ---------- the nest game ---------- */
+/* A level: the bar, the board, and the choices. On a wide window the board stands beside the other two. */
+.smallboard { display: block; border-radius: var(--r-tile); overflow: hidden; background: var(--line); }
+.smallboard canvas { display: block; }
+.levels .row { grid-template-columns: 52px 1fr auto; }
+.levels .row svg { color: var(--accent); }
+.levels .shut .smallboard { opacity: 0.45; }
+.nestplay { display: grid; grid-template-columns: 100%; justify-items: center; align-content: start; flex: 1; }
+.nestbar { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 56px; padding: 0 var(--s4); }
+.nestbar b, .nestbar .grow span { display: block; }
+.nestboard { display: block; border-radius: var(--r-tile); touch-action: manipulation; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.nestpanel { width: 100%; max-width: 640px; padding: var(--s1) var(--s4) max(var(--s2), env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: var(--s2); }
+.purse { display: flex; align-items: center; gap: var(--s2); padding: var(--s1) var(--s3); min-height: 44px; background: var(--panel); color: var(--on-panel); border-radius: var(--r-ctl); }
+.nestbar .purse b { font-size: 22px; line-height: 28px; font-variant-numeric: tabular-nums; }
+.purse span { font-size: 15px; line-height: 17px; width: 62px; }
+.purse.more { animation: purse 420ms cubic-bezier(0.2, 0, 0, 1); }
+@keyframes purse { 40% { background: var(--yellow); color: var(--on-yellow); transform: scale(1.08); } }
+.nesthead { display: flex; align-items: center; gap: var(--s4); min-height: 40px; }
+.nesthead b { flex: 1; }
+.nesthead .iconbtn { height: 40px; margin: 0 -12px 0 -8px; }
+.nesthead .textbtn { min-height: 40px; }
+.nestopts { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: var(--s1); }
+.nestopt { display: grid; justify-items: center; align-content: start; min-width: 0; padding: var(--s1) 0 6px; font-size: 15px; line-height: 19px; white-space: nowrap; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-ctl); }
+.nestopt canvas { margin-bottom: 2px; }
+.nestopts.one .nestopt { grid-template-columns: auto auto 1fr; justify-items: start; align-items: center; column-gap: var(--s3); padding: var(--s1) var(--s3); }
+@media (max-width: 359px) { .nestopts { grid-template-columns: repeat(2, 1fr); } .nestopts.one { grid-template-columns: 1fr; } }
+.nestopt[aria-pressed="true"] { background: var(--wash); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.nestbugs { display: flex; flex-wrap: wrap; gap: 0 var(--s4); }
+.nestbugs button { display: flex; align-items: center; gap: var(--s1); min-height: 32px; border-radius: var(--r-tile); }
+.nestbugs button[aria-pressed="true"] { color: var(--accent); font-weight: 700; }
+.nestmore { display: flex; flex-wrap: wrap; gap: 0 var(--s4); }
+.waves { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.waves li { padding: var(--s2) 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: var(--s1); }
+.waves li > span { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); }
+.wavebug { display: inline-flex; align-items: center; gap: var(--s1); }
+.nestacts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--s3); }
+.nestacts.wide { grid-auto-flow: row; grid-template-columns: 2fr 1fr; }
+.nestacts .btn { padding: var(--s1) var(--s3); }
+.btn[disabled] { opacity: 0.55; cursor: default; }
+.nestplay.beside { grid-template-columns: auto minmax(270px, 1fr); grid-template-rows: auto 1fr; justify-items: start; align-items: start; column-gap: var(--s4); padding: 12px env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+.nestplay.beside .nestbar, .nestplay.beside .nestpanel { grid-column: 2; }
+.nestplay.beside .nestboard { grid-column: 1; grid-row: 1 / span 2; margin-left: var(--s3); }
+body[data-route="nestplay"] .nav { display: none; }
+body[data-route="nestplay"] .pane { padding-bottom: 0; }
+@media (min-width: 900px) {
+  body[data-route="nestplay"] .nav { display: grid; }
+  body[data-mode="solo"][data-route="nestplay"] #view > .nestplay { max-width: 1000px; }
+}
+.nestdialog { width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: var(--s5); border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--ground); color: var(--text); }
+.nestdialog::backdrop { background: rgb(12 20 51 / 0.6); }
+.nestdialog[open] { animation: entryin 220ms cubic-bezier(0.2, 0, 0, 1); }
+.nestends { display: grid; gap: var(--s3); }
+.levels .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+.upgradehead { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.upgradehead span { display: flex; gap: 2px; }
+/* The ground of the board, so that white birds are easy to see. */
+.upgradehead canvas, .levels .row > canvas, .nestopt canvas { background: #D9E3C4; border-radius: var(--r-tile); }
+.upgrade { display: grid; grid-template-columns: 1fr auto; gap: var(--s4); align-items: center; padding: var(--s3) 0; border-top: 1px solid var(--line); min-height: 72px; }
+.upgrade b { margin-right: var(--s2); }
+.upgrade .btn { padding: 0 var(--s4); }
+.upgrade.shut { color: var(--text-2); }
+.upgrades ul + p { padding: var(--s3) 0; border-top: 1px solid var(--line); }
+.stars { display: flex; gap: var(--s2); }
+.star { width: 40px; height: 40px; background: var(--yellow); clip-path: polygon(50% 3%, 62% 37%, 98% 38%, 69% 60%, 79% 95%, 50% 74%, 21% 95%, 31% 60%, 2% 38%, 38% 37%); }
+.star.none { background: var(--line); }
+@media (prefers-reduced-motion: reduce) { .purse.more, .nestdialog[open] { animation: none; } }
 
 /* ---------- the place game (Progress, Look closer) ---------- */
 .place > * + * { margin-top: var(--s3); }
